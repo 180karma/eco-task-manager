@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Eco Beach Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <style>
+        :root {
+            --primary: #003399;
+            --accent: #E67E22;
+            --bg: #0f172a;
+            --card: rgba(30, 41, 59, 0.7);
+            --text: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .login-card {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .header { text-align: center; margin-bottom: 32px; }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn:hover {
+            background: #0044cc;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(0, 51, 153, 0.4);
+        }
+
+        .btn:active  { transform: translateY(0); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .status-msg {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.85rem;
+            min-height: 20px;
+            transition: color 0.3s;
+        }
+
+        .error   { color: #ef4444; }
+        .success { color: #10b981; }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading .spinner { display: block; }
+        .loading span { display: none; }
+    </style>
+</head>
+
+<body>
+    <div class="login-card">
+        <div class="header">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdk8XuaipjFqpDER-kG-qbSC3d16tUWUAqzA&s"
+                alt="Eco Beach Logo" style="height: 120px; margin-bottom: 20px; border-radius: 16px;">
+            <h1 style="font-size: 1.8rem; letter-spacing: 1px;">Eco Task Manager</h1>
+        </div>
+
+        <div class="form-group">
+            <label for="username-select">Select Your Name</label>
+            <select id="username-select" onchange="handleUserSelect()">
+                <option value="" disabled selected>Loading names...</option>
+            </select>
+        </div>
+
+        <div id="password-group" class="form-group" style="display: none; animation: fadeIn 0.4s ease-out;">
+            <label id="password-label" for="password-input">Password</label>
+            <input type="password" id="password-input" placeholder="••••••••">
+        </div>
+
+        <button id="login-btn" class="btn" onclick="performLogin()" disabled>
+            <div class="spinner"></div>
+            <span>Login</span>
+        </button>
+
+        <div id="status-msg" class="status-msg"></div>
+    </div>
+
+    <script>
+        function getPageUrl(page) {
+            return page + '.html';
+        }
+
+        // Prefetch the Dashboard for faster transition
+        window.addEventListener('load', () => {
+            const prefetch = document.createElement('link');
+            prefetch.rel = 'prefetch';
+            prefetch.href = getPageUrl('dashboard');
+            document.head.appendChild(prefetch);
+        });
+
+        let usersData = [];
+
+        async function init() {
+            try {
+                const users = await getUserList();
+                populateUserList(users);
+            } catch (err) {
+                console.error('getUserList error:', err);
+                showInitError(err);
+            }
+        }
+
+        function populateUserList(users) {
+            usersData = (users || []).filter(u => u.username && u.username.toString().trim() !== '');
+            const select = document.getElementById('username-select');
+            select.innerHTML = '<option value="" disabled selected>-- Choose Your Name --</option>';
+
+            usersData.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.username;
+                opt.innerText = u.username;
+                select.appendChild(opt);
+            });
+
+            // Auto-fill from saved credentials
+            const savedCredsStr = localStorage.getItem('eb_creds');
+            if (savedCredsStr) {
+                try {
+                    const creds = JSON.parse(savedCredsStr);
+                    const userExists = usersData.some(u => u.username === creds.username);
+                    if (userExists) {
+                        select.value = creds.username;
+                        handleUserSelect();
+                    }
+                } catch { /* ignore */ }
+            }
+        }
+
+        function showInitError() {
+            const status = document.getElementById('status-msg');
+            status.innerText = 'Error loading users. Please refresh.';
+            status.className = 'status-msg error';
+        }
+
+        function handleUserSelect() {
+            const username = document.getElementById('username-select').value;
+            const user = usersData.find(u => u.username === username);
+            const passGroup = document.getElementById('password-group');
+            const passLabel = document.getElementById('password-label');
+            const loginBtn = document.getElementById('login-btn');
+            const passInput = document.getElementById('password-input');
+
+            passGroup.style.display = 'block';
+            passInput.value = '';
+
+            if (user && !user.hasPassword) {
+                passLabel.innerText = 'Create Your Password';
+                passInput.placeholder = 'Set a new password';
+            } else {
+                passLabel.innerText = 'Enter Password';
+                passInput.placeholder = '••••••••';
+
+                // Auto-fill password if it matches the selected user
+                const savedCredsStr = localStorage.getItem('eb_creds');
+                if (savedCredsStr) {
+                    try {
+                        const creds = JSON.parse(savedCredsStr);
+                        if (creds.username === username) {
+                            passInput.value = creds.password;
+                            loginBtn.focus();
+                        }
+                    } catch { /* ignore */ }
+                }
+            }
+
+            loginBtn.disabled = false;
+        }
+
+        async function performLogin() {
+            const username = document.getElementById('username-select').value;
+            const password = document.getElementById('password-input').value.trim();
+            const btn = document.getElementById('login-btn');
+            const status = document.getElementById('status-msg');
+
+            if (!password) {
+                status.innerText = 'Please enter a password';
+                status.className = 'status-msg error';
+                return;
+            }
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+            status.innerText = '';
+
+            try {
+                const result = await authenticate(username, password);
+                onAuthResult(result, username, password);
+            } catch (err) {
+                console.error('authenticate error:', err);
+                onAuthError();
+            }
+        }
+
+        function onAuthResult(result, username, password) {
+            const btn = document.getElementById('login-btn');
+            const status = document.getElementById('status-msg');
+            btn.classList.remove('loading');
+
+            if (result.success) {
+                status.innerText = result.isNew ? 'Password set! Logging in...' : 'Login successful!';
+                status.className = 'status-msg success';
+
+                localStorage.setItem('eb_user', JSON.stringify({
+                    name: result.username,
+                    role: result.role,
+                    isAdmin: result.isAdmin,
+                    isSupervisor: result.isSupervisor,
+                    loggedInAt: Date.now()
+                }));
+
+                localStorage.setItem('eb_creds', JSON.stringify({ username, password }));
+
+                setTimeout(() => {
+                    window.top.location.href = getPageUrl('dashboard');
+                }, 500);
+            } else {
+                status.innerText = result.message || 'Login failed';
+                status.className = 'status-msg error';
+                btn.disabled = false;
+            }
+        }
+
+        function onAuthError() {
+            document.getElementById('login-btn').classList.remove('loading');
+            document.getElementById('login-btn').disabled = false;
+            const status = document.getElementById('status-msg');
+            status.innerText = 'Server error. Try again.';
+            status.className = 'status-msg error';
+        }
+
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !document.getElementById('login-btn').disabled) {
+                performLogin();
+            }
+        });
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>
