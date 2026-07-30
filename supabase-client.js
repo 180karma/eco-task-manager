@@ -30,10 +30,15 @@ const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
  * Mirrors GAS getUserList().
  * @returns {Promise<Array<{username, hasPassword, role, isAdmin, isSupervisor}>>}
  */
+/**
+ * Returns the list of profiles from the database (no auth required).
+ * Mirrors GAS getUserList().
+ * @returns {Promise<Array<{username, hasPassword, role, isAdmin, isSupervisor, email}>>}
+ */
 async function getUserList() {
   const { data, error } = await _supabase
     .from('profiles')
-    .select('username, has_set_password, role, is_admin, is_supervisor')
+    .select('username, has_set_password, role, is_admin, is_supervisor, email')
     .order('username');
 
   if (error) throw error;
@@ -43,7 +48,8 @@ async function getUserList() {
     hasPassword: u.has_set_password,
     role: u.role,
     isAdmin: u.is_admin,
-    isSupervisor: u.is_supervisor
+    isSupervisor: u.is_supervisor,
+    email: u.email
   }));
 }
 
@@ -51,13 +57,13 @@ async function getUserList() {
  * Authenticates a user. On first login (has_set_password=false) it creates
  * a Supabase Auth account and sets the password. Mirrors GAS authenticate().
  *
- * Auth email convention: username@ecobeach.internal (never shown to users).
- *
+ * @param {string} username - Selected username
+ * @param {string} password - Input password
+ * @param {string} [firstTimeEmail] - Provided email on first login
  * @returns {Promise<{success, username?, role?, isAdmin?, isSupervisor?, isNew?, message?}>}
  */
-async function authenticate(username, password) {
+async function authenticate(username, password, firstTimeEmail) {
   const trimmedUser = (username || '').trim();
-  const email = trimmedUser.toLowerCase() + '@ecobeach.internal';
 
   // Fetch the profile row (readable without auth via RLS policy)
   const { data: profile, error: profileError } = await _supabase
@@ -76,7 +82,12 @@ async function authenticate(username, password) {
   }
 
   if (!profile.has_set_password) {
-    // First login: create a Supabase Auth account with the chosen password
+    if (!firstTimeEmail || !firstTimeEmail.trim()) {
+      return { success: false, isFirstLoginMissingEmail: true, message: 'Email address is required for first-time password setup.' };
+    }
+    const email = firstTimeEmail.trim();
+
+    // First login: create a Supabase Auth account with the chosen email & password
     const { error: signUpError } = await _supabase.auth.signUp({ email, password });
     if (signUpError) {
       return { success: false, message: signUpError.message };
@@ -88,10 +99,14 @@ async function authenticate(username, password) {
       return { success: false, message: signInError.message };
     }
 
-    // Mark password as set and record last login
+    // Mark password as set, store the email, and record last login
     await _supabase
       .from('profiles')
-      .update({ has_set_password: true, last_login: new Date().toISOString() })
+      .update({ 
+        has_set_password: true, 
+        email: email,
+        last_login: new Date().toISOString() 
+      })
       .eq('username', trimmedUser);
 
     return {
@@ -104,8 +119,15 @@ async function authenticate(username, password) {
     };
   }
 
-  // Regular login
-  const { error: signInError } = await _supabase.auth.signInWithPassword({ email, password });
+  // Regular login - use the stored email address
+  if (!profile.email) {
+    return { success: false, message: 'User profile is misconfigured (missing email).' };
+  }
+
+  const { error: signInError } = await _supabase.auth.signInWithPassword({ 
+    email: profile.email, 
+    password 
+  });
   if (signInError) {
     return { success: false, message: 'Incorrect password' };
   }
@@ -131,9 +153,9 @@ async function authenticate(username, password) {
  * 
  * @returns {Promise<{success: boolean, username?: string, role?: string, isAdmin?: boolean, isSupervisor?: boolean, message?: string}>}
  */
-async function registerUser(username, role, password) {
+async function registerUser(username, email, role, password) {
   const trimmedUser = (username || '').trim();
-  const email = trimmedUser.toLowerCase() + '@ecobeach.internal';
+  const trimmedEmail = (email || '').trim();
 
   // 1. Check if username already exists in profiles
   const { data: existingProfile, error: checkError } = await _supabase
@@ -151,9 +173,25 @@ async function registerUser(username, role, password) {
     return { success: false, message: 'Username is already taken' };
   }
 
+  // Check if email already exists
+  const { data: existingEmail, error: checkEmailError } = await _supabase
+    .from('profiles')
+    .select('email')
+    .eq('email', trimmedEmail)
+    .maybeSingle();
+
+  if (checkEmailError) {
+    console.error('Check email error:', checkEmailError);
+    return { success: false, message: 'Database error. Please try again.' };
+  }
+
+  if (existingEmail) {
+    return { success: false, message: 'Email is already taken by another account' };
+  }
+
   // 2. Sign up in Supabase Auth
   const { data: authData, error: signUpError } = await _supabase.auth.signUp({
-    email,
+    email: trimmedEmail,
     password
   });
 
@@ -174,6 +212,7 @@ async function registerUser(username, role, password) {
     .insert({
       id: authData.user.id,
       username: trimmedUser,
+      email: trimmedEmail,
       role: role,
       is_admin: isAdmin,
       is_supervisor: isSupervisor,
@@ -188,7 +227,7 @@ async function registerUser(username, role, password) {
 
   // 4. Log in immediately
   const { error: signInError } = await _supabase.auth.signInWithPassword({
-    email,
+    email: trimmedEmail,
     password
   });
 

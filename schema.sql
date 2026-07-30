@@ -15,6 +15,7 @@ CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 CREATE TABLE IF NOT EXISTS profiles (
   id           UUID REFERENCES auth.users(id) ON DELETE CASCADE,
   username     TEXT UNIQUE NOT NULL,
+  email        TEXT UNIQUE,
   role         TEXT NOT NULL DEFAULT 'Staff',
   is_admin     BOOLEAN NOT NULL DEFAULT FALSE,
   is_supervisor BOOLEAN NOT NULL DEFAULT FALSE,

@@ -247,6 +247,11 @@
                     </select>
                 </div>
 
+                <div id="first-login-email-group" class="form-group" style="display: none; animation: fadeIn 0.4s ease-out;">
+                    <label for="first-login-email-input">Your Email Address</label>
+                    <input type="email" id="first-login-email-input" name="first-login-email" placeholder="name@example.com" autocomplete="email">
+                </div>
+
                 <div id="password-group" class="form-group" style="display: none; animation: fadeIn 0.4s ease-out;">
                     <label id="password-label" for="password-input">Password</label>
                     <input type="password" id="password-input" name="password" autocomplete="current-password" placeholder="••••••••">
@@ -263,6 +268,11 @@
                 <div class="form-group">
                     <label for="new-username-input">Full Name / Username</label>
                     <input type="text" id="new-username-input" name="new-username" autocomplete="name" placeholder="e.g. John Smith" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-email-input">Email Address</label>
+                    <input type="email" id="new-email-input" name="new-email" autocomplete="email" placeholder="e.g. name@example.com" required>
                 </div>
 
                 <div class="form-group">
@@ -379,6 +389,8 @@
             const passLabel = document.getElementById('password-label');
             const loginBtn = document.getElementById('login-btn');
             const passInput = document.getElementById('password-input');
+            const emailGroup = document.getElementById('first-login-email-group');
+            const emailInput = document.getElementById('first-login-email-input');
 
             passGroup.style.display = 'block';
             passInput.value = '';
@@ -386,21 +398,14 @@
             if (user && !user.hasPassword) {
                 passLabel.innerText = 'Create Your Password';
                 passInput.placeholder = 'Set a new password';
+                emailGroup.style.display = 'block';
+                emailInput.value = '';
+                emailInput.required = true;
             } else {
                 passLabel.innerText = 'Enter Password';
                 passInput.placeholder = '••••••••';
-
-                // Auto-fill password if it matches the selected user
-                const savedCredsStr = localStorage.getItem('eb_creds');
-                if (savedCredsStr) {
-                    try {
-                        const creds = JSON.parse(savedCredsStr);
-                        if (creds.username === username) {
-                            passInput.value = creds.password;
-                            loginBtn.focus();
-                        }
-                    } catch { /* ignore */ }
-                }
+                emailGroup.style.display = 'none';
+                emailInput.required = false;
             }
 
             loginBtn.disabled = false;
@@ -422,9 +427,14 @@
             statusMsg.innerText = '';
             statusMsg.className = 'status-msg';
             document.getElementById('new-username-input').value = '';
+            document.getElementById('new-email-input').value = '';
             document.getElementById('new-role-select').selectedIndex = 0;
             document.getElementById('new-password-input').value = '';
             document.getElementById('new-confirm-password-input').value = '';
+            document.getElementById('first-login-email-input').value = '';
+            document.getElementById('first-login-email-group').style.display = 'none';
+            document.getElementById('password-group').style.display = 'none';
+            document.getElementById('login-btn').disabled = true;
 
             if (isRegisterView) {
                 loginForm.style.display = 'none';
@@ -455,7 +465,18 @@
 
             const username = document.getElementById('username-select').value;
             const password = document.getElementById('password-input').value.trim();
+            const emailInput = document.getElementById('first-login-email-input');
+            const emailGroup = document.getElementById('first-login-email-group');
             const status = document.getElementById('status-msg');
+
+            const isFirstLogin = emailGroup.style.display !== 'none';
+            const firstTimeEmail = isFirstLogin ? emailInput.value.trim() : null;
+
+            if (isFirstLogin && !firstTimeEmail) {
+                status.innerText = 'Please enter your email address for first-time password setup';
+                status.className = 'status-msg error';
+                return;
+            }
 
             if (!password) {
                 status.innerText = 'Please enter a password';
@@ -468,7 +489,7 @@
             status.innerText = '';
 
             try {
-                const result = await authenticate(username, password);
+                const result = await authenticate(username, password, firstTimeEmail);
                 onAuthResult(result, username, password, 'login-btn');
             } catch (err) {
                 console.error('authenticate error:', err);
@@ -481,6 +502,7 @@
             e.preventDefault();
 
             const username = document.getElementById('new-username-input').value.trim();
+            const email = document.getElementById('new-email-input').value.trim();
             const role = document.getElementById('new-role-select').value;
             const password = document.getElementById('new-password-input').value;
             const confirmPassword = document.getElementById('new-confirm-password-input').value;
@@ -489,6 +511,12 @@
 
             if (!username) {
                 status.innerText = 'Please enter your full name';
+                status.className = 'status-msg error';
+                return;
+            }
+
+            if (!email) {
+                status.innerText = 'Please enter your email address';
                 status.className = 'status-msg error';
                 return;
             }
@@ -516,7 +544,7 @@
             status.innerText = '';
 
             try {
-                const result = await registerUser(username, role, password);
+                const result = await registerUser(username, email, role, password);
                 onAuthResult(result, username, password, 'register-btn');
             } catch (err) {
                 console.error('registerUser error:', err);
