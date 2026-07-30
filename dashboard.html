@@ -2200,13 +2200,13 @@
             return page + '.html';
         }
 
-        const GAS_BASE_URL = 'index.html';
+        const GAS_BASE_URL = 'map.html';
 
-        // Prefetch the Map (Index) for faster transition
+        // Prefetch the Map for faster transition
         window.addEventListener('load', () => {
             const prefetch = document.createElement('link');
             prefetch.rel = 'prefetch';
-            prefetch.href = getPageUrl('index');
+            prefetch.href = getPageUrl('map');
             document.head.appendChild(prefetch);
         });
 
@@ -2247,9 +2247,7 @@
         // ── Navigation ──
         function goToMap(mode) {
             localStorage.setItem('ecoLastMode', mode);
-            const base = GAS_BASE_URL || window.location.pathname;
-            const sep = base.indexOf('?') > -1 ? '&' : '?';
-            window.open(base + sep + 'page=index&mode=' + mode, '_top');
+            window.open('map.html?mode=' + mode, '_top');
         }
 
         // ── Auth ──
@@ -2542,10 +2540,7 @@
         };
 
         window.goToMapFromTask = function(pinId, mapType) {
-            const base = GAS_BASE_URL || window.location.origin + window.location.pathname;
-            const separator = base.indexOf('?') > -1 ? '&' : '?';
-            const target = `${base}${separator}page=index&mode=${mapType}&focus=${encodeURIComponent(pinId)}`;
-            window.open(target, '_top');
+            window.open(`map.html?mode=${mapType}&focus=${encodeURIComponent(pinId)}`, '_top');
         };
 
         window.toggleDashboardPriority = async function(locId, taskId, btn) {

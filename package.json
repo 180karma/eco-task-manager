@@ -2,7 +2,7 @@
   "name": "eco-task-manager",
   "version": "1.0.0",
   "description": "Eco Beach resort task organiser migrated to Supabase",
-  "main": "index.html",
+  "main": "login.html",
   "scripts": {
     "dev": "lite-server"
   },

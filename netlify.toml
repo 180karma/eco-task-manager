@@ -17,7 +17,7 @@
 
 [[redirects]]
   from = "/map"
-  to   = "/index.html"
+  to   = "/map.html"
   status = 200
 
 [[redirects]]
