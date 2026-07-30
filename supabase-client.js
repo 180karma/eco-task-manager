@@ -16,8 +16,8 @@
  *      first-login signUp works without email verification for internal users
  */
 
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://hjdgbtgyzlwpoittskjh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_m-tg3v9KQ3O3uGzIctOy8A_hu4Sg8hY';
 
 const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
