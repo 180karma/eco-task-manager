@@ -125,6 +125,86 @@ async function authenticate(username, password) {
   };
 }
 
+/**
+ * Creates a completely new user account.
+ * Inserts a row into the profiles table and signs the user up in Supabase Auth.
+ * 
+ * @returns {Promise<{success: boolean, username?: string, role?: string, isAdmin?: boolean, isSupervisor?: boolean, message?: string}>}
+ */
+async function registerUser(username, role, password) {
+  const trimmedUser = (username || '').trim();
+  const email = trimmedUser.toLowerCase() + '@ecobeach.internal';
+
+  // 1. Check if username already exists in profiles
+  const { data: existingProfile, error: checkError } = await _supabase
+    .from('profiles')
+    .select('username')
+    .eq('username', trimmedUser)
+    .maybeSingle();
+
+  if (checkError) {
+    console.error('Check username error:', checkError);
+    return { success: false, message: 'Database error. Please try again.' };
+  }
+
+  if (existingProfile) {
+    return { success: false, message: 'Username is already taken' };
+  }
+
+  // 2. Sign up in Supabase Auth
+  const { data: authData, error: signUpError } = await _supabase.auth.signUp({
+    email,
+    password
+  });
+
+  if (signUpError) {
+    return { success: false, message: signUpError.message };
+  }
+
+  if (!authData || !authData.user) {
+    return { success: false, message: 'Signup failed. Please try again.' };
+  }
+
+  // 3. Insert into profiles table
+  const isSupervisor = role.includes('Supervisor') || role === 'Admin';
+  const isAdmin = role === 'Admin';
+
+  const { error: insertError } = await _supabase
+    .from('profiles')
+    .insert({
+      id: authData.user.id,
+      username: trimmedUser,
+      role: role,
+      is_admin: isAdmin,
+      is_supervisor: isSupervisor,
+      has_set_password: true,
+      last_login: new Date().toISOString()
+    });
+
+  if (insertError) {
+    console.error('Insert profile error:', insertError);
+    return { success: false, message: 'Error creating user profile: ' + insertError.message };
+  }
+
+  // 4. Log in immediately
+  const { error: signInError } = await _supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (signInError) {
+    return { success: false, message: 'Account created, but automatic sign-in failed. Please log in manually.' };
+  }
+
+  return {
+    success: true,
+    username: trimmedUser,
+    role: role,
+    isAdmin: isAdmin,
+    isSupervisor: isSupervisor
+  };
+}
+
 // ---------------------------------------------------------------------------
 // MAP DATA
 // ---------------------------------------------------------------------------

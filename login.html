@@ -99,6 +99,7 @@
             letter-spacing: 0.08em;
             margin-top: 8px;
             border: 1px solid rgba(230, 126, 34, 0.2);
+            transition: all 0.3s ease;
         }
 
         .form-group {
@@ -237,6 +238,7 @@
                 <span class="portal-badge">Staff Operations Portal</span>
             </div>
 
+            <!-- LOGIN VIEW FORM -->
             <form id="secure-login-form" autocomplete="on">
                 <div class="form-group">
                     <label for="username-select">Select Your Name</label>
@@ -256,7 +258,54 @@
                 </button>
             </form>
 
+            <!-- REGISTER VIEW FORM -->
+            <form id="secure-register-form" style="display: none;" autocomplete="on">
+                <div class="form-group">
+                    <label for="new-username-input">Full Name / Username</label>
+                    <input type="text" id="new-username-input" name="new-username" autocomplete="name" placeholder="e.g. John Smith" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-role-select">Department / Role</label>
+                    <select id="new-role-select" name="new-role" required>
+                        <option value="" disabled selected>-- Choose Department/Role --</option>
+                        <option value="Housekeeping">Housekeeping Staff</option>
+                        <option value="Housekeeping_Supervisor">Housekeeping Supervisor</option>
+                        <option value="Maintenance">Maintenance Staff</option>
+                        <option value="Maintenance_Supervisor">Maintenance Supervisor</option>
+                        <option value="Kitchen">Kitchen Staff</option>
+                        <option value="Bar">Bar Staff</option>
+                        <option value="Reception">Reception Staff</option>
+                        <option value="Activities">Activities / Tours Staff</option>
+                        <option value="Day Spa">Day Spa Staff</option>
+                        <option value="Admin">Administrator</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-password-input">Password</label>
+                    <input type="password" id="new-password-input" name="new-password" autocomplete="new-password" placeholder="Min 6 characters" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="new-confirm-password-input">Confirm Password</label>
+                    <input type="password" id="new-confirm-password-input" name="new-confirm-password" autocomplete="new-password" placeholder="Re-enter password" required>
+                </div>
+
+                <button id="register-btn" type="submit" class="btn">
+                    <div class="spinner"></div>
+                    <span>Create Account</span>
+                </button>
+            </form>
+
             <div id="status-msg" class="status-msg" aria-live="polytic"></div>
+
+            <!-- TOGGLE AUTH VIEW CONTAINER -->
+            <div style="text-align: center; font-size: 0.85rem; margin-top: 24px; color: var(--text-dim); border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 20px;">
+                <p id="toggle-view-text">
+                    New staff member? <a href="#" id="toggle-view-link" onclick="toggleAuthView(event)" style="color: var(--accent); text-decoration: none; font-weight: 600;">Create an Account</a>
+                </p>
+            </div>
         </main>
 
         <footer class="security-footer">
@@ -279,6 +328,7 @@
         });
 
         let usersData = [];
+        let isRegisterView = false;
 
         async function init() {
             try {
@@ -356,7 +406,47 @@
             loginBtn.disabled = false;
         }
 
-        // Handle form submit securely
+        // Toggle Auth views (Sign In vs Register)
+        function toggleAuthView(e) {
+            if (e) e.preventDefault();
+            
+            isRegisterView = !isRegisterView;
+            
+            const loginForm = document.getElementById('secure-login-form');
+            const registerForm = document.getElementById('secure-register-form');
+            const portalBadge = document.querySelector('.portal-badge');
+            const toggleText = document.getElementById('toggle-view-text');
+            const statusMsg = document.getElementById('status-msg');
+            
+            // Reset status and inputs
+            statusMsg.innerText = '';
+            statusMsg.className = 'status-msg';
+            document.getElementById('new-username-input').value = '';
+            document.getElementById('new-role-select').selectedIndex = 0;
+            document.getElementById('new-password-input').value = '';
+            document.getElementById('new-confirm-password-input').value = '';
+
+            if (isRegisterView) {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                portalBadge.innerText = 'New Staff Registration';
+                portalBadge.style.background = 'rgba(43, 108, 176, 0.15)';
+                portalBadge.style.color = '#63b3ed';
+                portalBadge.style.borderColor = 'rgba(43, 108, 176, 0.2)';
+                toggleText.innerHTML = 'Already have an account? <a href="#" id="toggle-view-link" onclick="toggleAuthView(event)" style="color: var(--accent); text-decoration: none; font-weight: 600;">Sign In</a>';
+            } else {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                portalBadge.innerText = 'Staff Operations Portal';
+                portalBadge.style.background = 'rgba(230, 126, 34, 0.15)';
+                portalBadge.style.color = 'var(--accent)';
+                portalBadge.style.borderColor = 'rgba(230, 126, 34, 0.2)';
+                toggleText.innerHTML = 'New staff member? <a href="#" id="toggle-view-link" onclick="toggleAuthView(event)" style="color: var(--accent); text-decoration: none; font-weight: 600;">Create an Account</a>';
+                init(); // Refresh the selective name list
+            }
+        }
+
+        // Handle login form submit
         document.getElementById('secure-login-form').addEventListener('submit', async function(e) {
             e.preventDefault();
             
@@ -379,20 +469,71 @@
 
             try {
                 const result = await authenticate(username, password);
-                onAuthResult(result, username, password);
+                onAuthResult(result, username, password, 'login-btn');
             } catch (err) {
                 console.error('authenticate error:', err);
-                onAuthError();
+                onAuthError('login-btn');
             }
         });
 
-        function onAuthResult(result, username, password) {
-            const btn = document.getElementById('login-btn');
+        // Handle register form submit
+        document.getElementById('secure-register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('new-username-input').value.trim();
+            const role = document.getElementById('new-role-select').value;
+            const password = document.getElementById('new-password-input').value;
+            const confirmPassword = document.getElementById('new-confirm-password-input').value;
+            const btn = document.getElementById('register-btn');
+            const status = document.getElementById('status-msg');
+
+            if (!username) {
+                status.innerText = 'Please enter your full name';
+                status.className = 'status-msg error';
+                return;
+            }
+
+            if (!role) {
+                status.innerText = 'Please choose your department/role';
+                status.className = 'status-msg error';
+                return;
+            }
+
+            if (password.length < 6) {
+                status.innerText = 'Password must be at least 6 characters';
+                status.className = 'status-msg error';
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                status.innerText = 'Passwords do not match';
+                status.className = 'status-msg error';
+                return;
+            }
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+            status.innerText = '';
+
+            try {
+                const result = await registerUser(username, role, password);
+                onAuthResult(result, username, password, 'register-btn');
+            } catch (err) {
+                console.error('registerUser error:', err);
+                status.innerText = err.message || 'Registration failed. Try again.';
+                status.className = 'status-msg error';
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        });
+
+        function onAuthResult(result, username, password, buttonId) {
+            const btn = document.getElementById(buttonId);
             const status = document.getElementById('status-msg');
             btn.classList.remove('loading');
 
             if (result.success) {
-                status.innerText = result.isNew ? 'Password set! Logging in...' : 'Access granted! Logging in...';
+                status.innerText = result.isNew ? 'Account configured! Redirecting...' : 'Access granted! Loading...';
                 status.className = 'status-msg success';
 
                 localStorage.setItem('eb_user', JSON.stringify({
@@ -415,9 +556,9 @@
             }
         }
 
-        function onAuthError() {
-            document.getElementById('login-btn').classList.remove('loading');
-            document.getElementById('login-btn').disabled = false;
+        function onAuthError(buttonId) {
+            document.getElementById(buttonId).classList.remove('loading');
+            document.getElementById(buttonId).disabled = false;
             const status = document.getElementById('status-msg');
             status.innerText = 'Authentication server connection error. Try again.';
             status.className = 'status-msg error';
