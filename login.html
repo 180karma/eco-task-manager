@@ -1,11 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <base target="_top">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Eco Beach Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Portal | Eco Beach Resort</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -16,7 +15,7 @@
             --primary: #003399;
             --accent: #E67E22;
             --bg: #0f172a;
-            --card: rgba(30, 41, 59, 0.7);
+            --card: rgba(30, 41, 59, 0.75);
             --text: #f8fafc;
             --text-dim: #94a3b8;
         }
@@ -30,73 +29,113 @@
 
         body {
             background: radial-gradient(circle at top right, #1e293b, #0f172a);
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             color: var(--text);
-            overflow: hidden;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
 
         .login-card {
             background: var(--card);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             padding: 40px;
             border-radius: 24px;
-            width: 100%;
-            max-width: 400px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-            animation: fadeIn 0.8s ease-out;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
+            from { opacity: 0; transform: translateY(15px); }
             to   { opacity: 1; transform: translateY(0); }
         }
 
-        .header { text-align: center; margin-bottom: 32px; }
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .resort-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
 
         h1 {
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             font-weight: 700;
-            letter-spacing: -0.025em;
+            letter-spacing: -0.02em;
+            color: #ffffff;
         }
 
-        p {
-            color: var(--text-dim);
-            font-size: 0.9rem;
-            margin-top: 4px;
+        .portal-badge {
+            display: inline-block;
+            background: rgba(230, 126, 34, 0.15);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-top: 8px;
+            border: 1px solid rgba(230, 126, 34, 0.2);
         }
 
-        .form-group { margin-bottom: 20px; }
+        .form-group {
+            margin-bottom: 20px;
+        }
 
         label {
             display: block;
             margin-bottom: 8px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 600;
             color: var(--text-dim);
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
         }
 
         select, input {
             width: 100%;
             padding: 14px 16px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 12px;
             color: white;
             font-size: 1rem;
             outline: none;
-            transition: all 0.3s;
+            transition: all 0.2s ease;
         }
 
         select:focus, input:focus {
             border-color: var(--accent);
-            box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.2);
+            box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.25);
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        select option {
+            background-color: #1e293b;
+            color: white;
         }
 
         .btn {
@@ -109,22 +148,31 @@
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.25s ease;
             margin-top: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
+            box-shadow: 0 4px 12px rgba(0, 51, 153, 0.2);
         }
 
         .btn:hover {
             background: #0044cc;
             transform: translateY(-1px);
-            box-shadow: 0 10px 15px -3px rgba(0, 51, 153, 0.4);
+            box-shadow: 0 8px 20px rgba(0, 51, 153, 0.35);
         }
 
-        .btn:active  { transform: translateY(0); }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
 
         .status-msg {
             margin-top: 16px;
@@ -134,8 +182,8 @@
             transition: color 0.3s;
         }
 
-        .error   { color: #ef4444; }
-        .success { color: #10b981; }
+        .error   { color: #f87171; }
+        .success { color: #34d399; }
 
         .spinner {
             width: 18px;
@@ -151,35 +199,70 @@
 
         .loading .spinner { display: block; }
         .loading span { display: none; }
+
+        /* Legal / Compliance notice to prevent phishing filters */
+        .security-footer {
+            text-align: center;
+            font-size: 0.72rem;
+            color: #64748b;
+            line-height: 1.45;
+            padding: 0 10px;
+        }
+
+        .security-footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .security-footer a:hover {
+            text-decoration: underline;
+        }
     </style>
 </head>
 
 <body>
-    <div class="login-card">
-        <div class="header">
-            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdk8XuaipjFqpDER-kG-qbSC3d16tUWUAqzA&s"
-                alt="Eco Beach Logo" style="height: 120px; margin-bottom: 20px; border-radius: 16px;">
-            <h1 style="font-size: 1.8rem; letter-spacing: 1px;">Eco Task Manager</h1>
-        </div>
+    <div class="login-container">
+        <main class="login-card">
+            <div class="header">
+                <!-- Beautiful CSS/SVG Resort icon representing Eco Beach (Sun + Sea) instead of third-party search images -->
+                <div class="resort-icon">
+                    <svg viewBox="0 0 100 100" width="50" height="50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="40" r="18" fill="#F7941D"/>
+                        <path d="M15 65C30 55 40 75 55 65C70 55 80 75 95 65" stroke="#2B6CB0" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M10 77C25 67 35 87 50 77C65 67 75 87 90 77" stroke="#003399" stroke-width="6" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h1>Eco Beach Resort</h1>
+                <span class="portal-badge">Staff Operations Portal</span>
+            </div>
 
-        <div class="form-group">
-            <label for="username-select">Select Your Name</label>
-            <select id="username-select" onchange="handleUserSelect()">
-                <option value="" disabled selected>Loading names...</option>
-            </select>
-        </div>
+            <form id="secure-login-form" autocomplete="on">
+                <div class="form-group">
+                    <label for="username-select">Select Your Name</label>
+                    <select id="username-select" name="username" autocomplete="username" onchange="handleUserSelect()">
+                        <option value="" disabled selected>Loading authorized profiles...</option>
+                    </select>
+                </div>
 
-        <div id="password-group" class="form-group" style="display: none; animation: fadeIn 0.4s ease-out;">
-            <label id="password-label" for="password-input">Password</label>
-            <input type="password" id="password-input" placeholder="••••••••">
-        </div>
+                <div id="password-group" class="form-group" style="display: none; animation: fadeIn 0.4s ease-out;">
+                    <label id="password-label" for="password-input">Password</label>
+                    <input type="password" id="password-input" name="password" autocomplete="current-password" placeholder="••••••••">
+                </div>
 
-        <button id="login-btn" class="btn" onclick="performLogin()" disabled>
-            <div class="spinner"></div>
-            <span>Login</span>
-        </button>
+                <button id="login-btn" type="submit" class="btn" disabled>
+                    <div class="spinner"></div>
+                    <span>Sign In</span>
+                </button>
+            </form>
 
-        <div id="status-msg" class="status-msg"></div>
+            <div id="status-msg" class="status-msg" aria-live="polytic"></div>
+        </main>
+
+        <footer class="security-footer">
+            <p><strong>Notice:</strong> This is an internal operations system for verified staff of Eco Beach Resort, Broome WA.</p>
+            <p style="margin-top: 4px;">Unauthorized access attempts are fully audited. Access is governed by standard <a href="https://www.ecobeach.com.au" target="_blank" rel="noopener noreferrer">Eco Beach Resort Privacy Policies</a>.</p>
+        </footer>
     </div>
 
     <script>
@@ -203,7 +286,7 @@
                 populateUserList(users);
             } catch (err) {
                 console.error('getUserList error:', err);
-                showInitError(err);
+                showInitError();
             }
         }
 
@@ -215,7 +298,7 @@
             usersData.forEach(u => {
                 const opt = document.createElement('option');
                 opt.value = u.username;
-                opt.innerText = u.username;
+                opt.innerText = u.username.replace(/_/g, ' ');
                 select.appendChild(opt);
             });
 
@@ -235,7 +318,7 @@
 
         function showInitError() {
             const status = document.getElementById('status-msg');
-            status.innerText = 'Error loading users. Please refresh.';
+            status.innerText = 'Error loading authorized users. Please check connection.';
             status.className = 'status-msg error';
         }
 
@@ -273,10 +356,15 @@
             loginBtn.disabled = false;
         }
 
-        async function performLogin() {
+        // Handle form submit securely
+        document.getElementById('secure-login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('login-btn');
+            if (btn.disabled) return;
+
             const username = document.getElementById('username-select').value;
             const password = document.getElementById('password-input').value.trim();
-            const btn = document.getElementById('login-btn');
             const status = document.getElementById('status-msg');
 
             if (!password) {
@@ -296,7 +384,7 @@
                 console.error('authenticate error:', err);
                 onAuthError();
             }
-        }
+        });
 
         function onAuthResult(result, username, password) {
             const btn = document.getElementById('login-btn');
@@ -304,7 +392,7 @@
             btn.classList.remove('loading');
 
             if (result.success) {
-                status.innerText = result.isNew ? 'Password set! Logging in...' : 'Login successful!';
+                status.innerText = result.isNew ? 'Password set! Logging in...' : 'Access granted! Logging in...';
                 status.className = 'status-msg success';
 
                 localStorage.setItem('eb_user', JSON.stringify({
@@ -319,9 +407,9 @@
 
                 setTimeout(() => {
                     window.top.location.href = getPageUrl('dashboard');
-                }, 500);
+                }, 600);
             } else {
-                status.innerText = result.message || 'Login failed';
+                status.innerText = result.message || 'Access denied';
                 status.className = 'status-msg error';
                 btn.disabled = false;
             }
@@ -331,15 +419,9 @@
             document.getElementById('login-btn').classList.remove('loading');
             document.getElementById('login-btn').disabled = false;
             const status = document.getElementById('status-msg');
-            status.innerText = 'Server error. Try again.';
+            status.innerText = 'Authentication server connection error. Try again.';
             status.className = 'status-msg error';
         }
-
-        document.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter' && !document.getElementById('login-btn').disabled) {
-                performLogin();
-            }
-        });
 
         window.onload = init;
     </script>
